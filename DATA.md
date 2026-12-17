@@ -64,5 +64,5 @@ Everything else in a habit note is ignored, and notes it can't read are left out
 
 ## What isn't kept
 
-- **Today's events** come from the `calendar` connector's `list_events`, asked for today (`from` and `to` the day's date, and `calendar` an id from `briefing/calendars`, once for each), each time the briefing opens or is refreshed. The calendars to pick from come from its `list_calendars`.
+- **Today's events** come from the `calendar` connector's `list_events`, asked for today (`from` and `to` both the day's date, the whole day, and `calendar` an id from `briefing/calendars`, once for each), each time the briefing opens or is refreshed. The calendars to pick from come from its `list_calendars`.
 - **The weather** comes from `https://api.open-meteo.com/v1/forecast`, asked for the location's latitude and longitude, through the AIOE's engine, which logs each request. It is asked again each half hour while the briefing is open.

@@ -158,3 +158,15 @@ test("the weather: Open-Meteo's answer read, the hours ahead every third one, wo
   assert.deepEqual(B.weatherFrom({ daily: { temperature_2m_max: [5] } }).day, { high: 5, low: null, rain: null, code: null, words: null });
   assert.equal(B.weatherWords(999), null);
 });
+
+test("a failed calendar call is said in words, naming the service that needs the user (A10)", () => {
+  const said = (code) => B.connectorProblem({ code, message: "from the host" }, "today's events");
+  assert.match(said("needs_sign_in").problem, /^Sign in to Google Calendar to see today's events/);
+  assert.equal(said("needs_sign_in").detail, "from the host");
+  assert.match(said("needs_attention").problem, /^Google Calendar is waiting on you in your connector gateway/);
+  assert.match(said("not_granted").problem, /Apps page/);
+  assert.match(said("unavailable").problem, /no connector gateway/);
+  assert.match(said("not_found").problem, /no calendar/);
+  assert.match(said("odd").problem, /\(odd\)/);
+  assert.match(B.connectorProblem(undefined, "x").problem, /\(error\)/);
+});

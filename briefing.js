@@ -201,7 +201,7 @@
     return { path, title, removed: /^true$/i.test(String(fields.removed ?? "")), doneToday };
   }
 
-  /** The habits still to do on `day`, by title: those not removed and not ticked that day. */
+  /** The habits still to do, by title: those not removed and not ticked on the day `habitFrom` was given. */
   function habitsToDo(habits) {
     return habits.filter((h) => !h.removed && !h.doneToday).sort((a, b) => a.title.localeCompare(b.title) || a.path.localeCompare(b.path));
   }
@@ -293,6 +293,28 @@
     return calendars;
   }
 
+  /**
+   * What to say for a connector call that failed (A10): `{ problem, detail? }`, `problem` in words saying which service
+   * needs the user, `detail` the host's message. `what` is what can't be shown, such as "today's events".
+   */
+  function connectorProblem(error, what) {
+    const detail = typeof error?.message === "string" && error.message ? error.message : undefined;
+    switch (error?.code) {
+      case "needs_sign_in":
+        return { problem: `Sign in to Google Calendar to see ${what}: your connector gateway is waiting for you to sign in.`, detail };
+      case "needs_attention":
+        return { problem: `Google Calendar is waiting on you in your connector gateway, so ${what} can't be shown.`, detail };
+      case "not_granted":
+        return { problem: `The briefing isn't allowed to read your calendar, so ${what} can't be shown. You can grant it on the Apps page.` };
+      case "unavailable":
+        return { problem: `Can't reach your calendar just now, so ${what} can't be shown. There may be no connector gateway, or it isn't answering.`, detail };
+      case "not_found":
+        return { problem: `Your connector gateway has no calendar the briefing knows, so ${what} can't be shown.`, detail };
+      default:
+        return { problem: `Couldn't get ${what} from your calendar (${error?.code ?? "error"}).`, detail };
+    }
+  }
+
   // ---- The weather, from Open-Meteo.
 
   /** The Open-Meteo request for a place: the weather now, the day's high, low and rain, and the hours ahead. */
@@ -340,8 +362,8 @@
 
   /**
    * The weather from an Open-Meteo answer: `{ now: { temperature, feelsLike, code, words, wind }, day: { high, low,
-   * rain, code, words }, hours: [{ time, temperature, code, words, rain }], units }`, the hours being every third one
-   * from now to the end of the day after. Null when it holds neither the weather now nor the day's.
+   * rain, code, words }, hours: [{ time, temperature, code, words, rain }], units }`, the hours being five, three
+   * hours apart, from the current one. Null when it holds neither the weather now nor the day's.
    */
   function weatherFrom(json, now = new Date()) {
     if (!json || typeof json !== "object") return null;
@@ -397,6 +419,7 @@
     eventsFrom,
     mergeEvents,
     calendarListFrom,
+    connectorProblem,
     weatherUrl,
     weatherWords,
     weatherFrom,

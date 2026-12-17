@@ -20,6 +20,7 @@ const {
   habitFrom,
   habitsToDo,
   resultText,
+  connectorProblem,
   eventsFrom,
   mergeEvents,
   calendarListFrom,
@@ -133,24 +134,6 @@ function greeting() {
 const time = (iso) => format({ hour: "numeric", minute: "2-digit" }, new Date(iso));
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 const degrees = (value) => `${Math.round(value)}°`;
-
-/** What to say for a connector call that failed, in words (A10). */
-function connectorProblem(error, what) {
-  switch (error.code) {
-    case "needs_sign_in":
-      return { problem: `Sign in to Google Calendar to see ${what}: your connector gateway is waiting for you to sign in.`, detail: error.message };
-    case "needs_attention":
-      return { problem: `Your calendar is waiting on you in your connector gateway, so ${what} can't be shown.`, detail: error.message };
-    case "not_granted":
-      return { problem: `The briefing isn't allowed to read your calendar, so ${what} can't be shown. You can grant it on the Apps page.` };
-    case "unavailable":
-      return { problem: `Can't reach your calendar just now, so ${what} can't be shown. There may be no connector gateway, or it isn't answering.`, detail: error.message };
-    case "not_found":
-      return { problem: `Your connector gateway has no calendar the briefing knows, so ${what} can't be shown.`, detail: error.message };
-    default:
-      return { problem: `Couldn't get ${what} from your calendar (${error.code}).`, detail: error.message };
-  }
-}
 
 /** What to say for a brain call that failed. */
 function brainProblem(error, what) {
@@ -372,13 +355,13 @@ async function loadSettings() {
     return;
   }
   const [location, calendars] = await Promise.allSettled([readNote(LOCATION_PATH), readNote(CALENDARS_PATH)]);
-  state.settingsProblem = null;
+  const problems = [];
   if (location.status === "fulfilled") {
     state.locationNote = location.value;
     state.location = location.value === null ? null : locationFrom(location.value);
   } else {
     state.locationNote = undefined;
-    state.settingsProblem = brainProblem(location.reason, "your location setting");
+    problems.push(brainProblem(location.reason, "your location setting"));
   }
   if (calendars.status === "fulfilled") {
     state.calendarsNote = calendars.value;
@@ -386,7 +369,10 @@ async function loadSettings() {
   } else {
     state.calendarsNote = undefined;
     state.chosen = [];
+    problems.push(`${brainProblem(calendars.reason, "which calendars to show")} Showing your main calendar meanwhile.`);
   }
+  state.settingsProblem = problems.join(" ") || null;
+  $("status").textContent = state.settingsProblem ?? "";
   fillLocationFields();
 }
 
@@ -462,9 +448,11 @@ async function loadWeather() {
   const place = whereWeather();
   if (!place) {
     state.weather = {
-      problem: state.allowed.branches.includes(SETTINGS_BRANCH)
-        ? "Set your location below to see the weather."
-        : "The briefing doesn't know where you are, so it can't show the weather.",
+      problem: !state.allowed.branches.includes(SETTINGS_BRANCH)
+        ? "The briefing doesn't know where you are, so it can't show the weather."
+        : state.locationNote === undefined
+          ? "Your location setting couldn't be read, so the weather can't be shown."
+          : "Set your location below to see the weather.",
     };
     return;
   }
@@ -547,7 +535,6 @@ function loadAll() {
         await loadWeather();
       }),
     ]);
-    $("status").textContent = state.settingsProblem ?? "";
   })().finally(() => {
     loading = null;
   });
@@ -571,7 +558,7 @@ async function write(path, content, intent, unchanged) {
     const outcome = outcomes.find((o) => o.path === path) ?? outcomes[0];
     return outcome ? describeOutcome(outcome, unchanged) : "Your brain gave no outcome for this change, so it may not be kept.";
   } catch (error) {
-    return `Couldn't reach your brain (${error.code}): ${error.message}. Nothing changed.`;
+    return `Your brain didn't take this change (${error.code}): ${error.message}. Nothing changed, so ${unchanged}.`;
   }
 }
 
