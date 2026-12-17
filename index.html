@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning briefing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-text">
+        <h1 id="headline">Morning briefing</h1>
+        <p id="date" class="muted"></p>
+        <p id="summary" class="summary"></p>
+      </div>
+      <button id="refresh" class="btn ghost" type="button">Refresh</button>
+    </header>
+    <p id="status" role="status">Starting…</p>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="events-title">
+        <h2 id="events-title">Today</h2>
+        <p id="events-note" class="note" role="status"></p>
+        <ol id="events" class="events"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="weather-title">
+        <h2 id="weather-title">Weather <span id="place" class="muted"></span></h2>
+        <p id="weather-note" class="note" role="status"></p>
+        <div id="weather"></div>
+      </section>
+
+      <section class="card" aria-labelledby="habits-title">
+        <h2 id="habits-title">Habits to do</h2>
+        <p id="habits-note" class="note" role="status"></p>
+        <ul id="habits" class="habits"></ul>
+      </section>
+    </div>
+
+    <!-- No form: the frame's sandbox allows no form submission (apps spec S1). -->
+    <section class="card settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <div class="setting" role="group" aria-labelledby="location-title">
+        <h3 id="location-title">Location</h3>
+        <p id="location-about" class="muted"></p>
+        <div class="fields">
+          <label>Place <input id="place-name" class="field" autocomplete="off" placeholder="e.g. Manchester"></label>
+          <label>Latitude <input id="latitude" class="field num" inputmode="decimal" autocomplete="off" placeholder="53.48"></label>
+          <label>Longitude <input id="longitude" class="field num" inputmode="decimal" autocomplete="off" placeholder="-2.24"></label>
+          <button id="save-location" class="btn" type="button">Set location</button>
+        </div>
+        <p id="location-message" class="note" role="status"></p>
+      </div>
+      <div class="setting" role="group" aria-labelledby="calendars-title">
+        <h3 id="calendars-title">Calendars</h3>
+        <p id="calendars-about" class="muted"></p>
+        <ul id="calendars" class="calendars"></ul>
+        <p id="calendars-message" class="note" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <script src="briefing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

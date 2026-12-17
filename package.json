@@ -1,0 +1,13 @@
+{
+  "name": "aioe-morning-briefing",
+  "version": "0.1.0",
+  "description": "A morning briefing app for the AIOE: today's events, the weather and the habits still to do.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

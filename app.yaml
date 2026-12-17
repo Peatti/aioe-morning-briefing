@@ -1,0 +1,18 @@
+spec: apps/0.2
+name: morning-briefing
+title: Morning briefing
+description: "Your day at a glance: what's on your calendar, the weather, and the habits still to do."
+entry:
+  kind: html
+  path: index.html
+branches: [briefing]
+reads: [habits]
+setup: morning-briefing-setup
+connectors:
+  - connector: calendar
+    tools: [list_events, list_calendars]
+    why: To show today's events, from the calendars you pick.
+csp:
+  connectDomains: [https://api.open-meteo.com]
+permissions:
+  geolocation: {}
