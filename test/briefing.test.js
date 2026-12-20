@@ -119,6 +119,16 @@ test("events: from structuredContent or text, Google's shapes too, unplaceable o
   );
 });
 
+test("list_events is asked for the whole day in Google's argument names, no Z, the end the next midnight", () => {
+  assert.deepEqual(B.eventsAsk("2026-12-20"), { startTime: "2026-12-20T00:00:00", endTime: "2026-12-21T00:00:00" });
+  assert.deepEqual(B.eventsAsk("2026-12-31", "me@example.com"), {
+    startTime: "2026-12-31T00:00:00",
+    endTime: "2027-01-01T00:00:00",
+    calendarId: "me@example.com",
+  });
+  assert.equal(B.eventsAsk("2028-02-28").endTime, "2028-02-29T00:00:00");
+});
+
 test("calendars from list_calendars", () => {
   assert.deepEqual(
     B.calendarListFrom({

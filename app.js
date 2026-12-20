@@ -22,6 +22,7 @@ const {
   resultText,
   connectorProblem,
   eventsFrom,
+  eventsAsk,
   mergeEvents,
   calendarListFrom,
   weatherUrl,
@@ -389,12 +390,12 @@ async function callCalendar(tool, args) {
 /** Today's events, from each chosen calendar, or the connector's own default when none is chosen. */
 async function loadEvents() {
   const day = state.shownToday;
-  const asks = state.chosen.length ? state.chosen.map((c) => ({ from: day, to: day, calendar: c.id })) : [{ from: day, to: day }];
+  const asks = state.chosen.length ? state.chosen.map((c) => eventsAsk(day, c.id)) : [eventsAsk(day)];
   const answers = await Promise.allSettled(asks.map((args) => callCalendar("list_events", args)));
   const lists = [];
   const failures = [];
   for (const [i, answer] of answers.entries()) {
-    const name = asks[i].calendar ? (calendarName(asks[i].calendar) ?? asks[i].calendar) : "your calendar";
+    const name = asks[i].calendarId ? (calendarName(asks[i].calendarId) ?? asks[i].calendarId) : "your calendar";
     if (answer.status === "rejected") failures.push({ name, ...connectorProblem(answer.reason, "today's events") });
     else if (answer.value?.isError) failures.push({ name, problem: `Your calendar couldn't list today's events.`, detail: resultText(answer.value) });
     else {

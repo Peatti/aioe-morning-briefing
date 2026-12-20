@@ -267,6 +267,19 @@
     return events;
   }
 
+  /**
+   * The arguments for `list_events` asking for the whole of `day` (YYYY-MM-DD), on calendar `calendarId` or the
+   * connector's default calendar. Google's tool takes `startTime` and `endTime` as local ISO timestamps with no UTC
+   * offset and no trailing `Z`, read in the calendar's own time zone; the end is the next midnight.
+   */
+  function eventsAsk(day, calendarId) {
+    const [y, m, d] = day.split("-").map(Number);
+    const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+    const ask = { startTime: `${day}T00:00:00`, endTime: `${next}T00:00:00` };
+    if (calendarId) ask.calendarId = calendarId;
+    return ask;
+  }
+
   /** Events from several calendars as one list: each once, all-day ones first, then by start. */
   function mergeEvents(lists) {
     const seen = new Set();
@@ -417,6 +430,7 @@
     resultJson,
     resultText,
     eventsFrom,
+    eventsAsk,
     mergeEvents,
     calendarListFrom,
     connectorProblem,
