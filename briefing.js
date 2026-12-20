@@ -243,12 +243,13 @@
   /**
    * Events from a `list_events` result: `[{ key, title, start, end, allDay, location }]`, where `start` and `end` are
    * ISO strings (a day for an all-day event). Events it can't place in time are left out. Null when the answer holds no
-   * list of events at all.
+   * list of events at all, except Google's calendar answer for an empty range, which leaves the list out (it has the
+   * calendar's `timeZone` and `accessRole` instead): that is no events.
    */
   function eventsFrom(result) {
     const json = resultJson(result);
     const list = Array.isArray(json) ? json : Array.isArray(json?.events) ? json.events : Array.isArray(json?.items) ? json.items : null;
-    if (!list) return null;
+    if (!list) return typeof json?.timeZone === "string" && typeof json?.accessRole === "string" ? [] : null;
     const events = [];
     for (const raw of list) {
       if (!raw || typeof raw !== "object") continue;

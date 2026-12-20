@@ -80,7 +80,7 @@ test("habits, as the habit tracker's DATA.md lays them out: those not ticked tod
   );
 });
 
-test("events: from structuredContent or text, Google's shapes too, unplaceable ones left out, merged once each", () => {
+test("events: from structuredContent or text, Google's shapes too (an empty day has no list), unplaceable ones left out, merged once each", () => {
   const fake = { structuredContent: { events: [{ id: "evt-1", title: "Kiln firing", start: "2026-12-18T09:00:00Z", end: "2026-12-18T11:00:00Z" }] } };
   assert.deepEqual(B.eventsFrom(fake), [
     { key: "evt-1|2026-12-18T09:00:00Z", title: "Kiln firing", start: "2026-12-18T09:00:00Z", end: "2026-12-18T11:00:00Z", allDay: false, location: null },
@@ -111,6 +111,8 @@ test("events: from structuredContent or text, Google's shapes too, unplaceable o
   );
   assert.equal(B.eventsFrom({ content: [{ type: "text", text: "Not JSON" }] }), null);
   assert.equal(B.eventsFrom({ structuredContent: { what: 1 } }), null);
+  const googleEmpty = { structuredContent: { accessRole: "owner", summary: "me@example.com", timeZone: "Europe/London", updated: "2026-12-19T04:47:13Z" } };
+  assert.deepEqual(B.eventsFrom(googleEmpty), []);
   assert.deepEqual(B.eventsFrom({ structuredContent: { events: [{ start: "2026-12-18T10:00:00Z" }] } })[0].title, "(no title)");
   const merged = B.mergeEvents([events, B.eventsFrom(fake), events]);
   assert.deepEqual(
