@@ -12,6 +12,44 @@ test("today is the date in the time zone given", () => {
   assert.equal(B.today("Not/AZone", late).length, 10);
 });
 
+test("the morning line: shown only from a note dated today", () => {
+  const day = "2026-12-25";
+  const note = (date, body = "Dentist at 10, then a free afternoon: a good day for the long walk.\n") =>
+    `---\ntitle: "Today"\ndate: ${date}\n---\n${body}`;
+  assert.equal(B.LINE_PATH, "briefing/today");
+
+  // Today's note: its line, the first in the body that isn't a heading, its spaces tidied.
+  assert.equal(B.lineFrom(note(day), day), "Dentist at 10, then a free afternoon: a good day for the long walk.");
+  assert.equal(B.lineFrom(note(`"${day}"`, "# Today\n\n  A   quiet   day.  \nMore.\n"), day), "A quiet day.");
+  assert.equal(B.lineFrom(note(day).replace(/\n/g, "\r\n"), day), "Dentist at 10, then a free afternoon: a good day for the long walk.");
+
+  // Yesterday's note shows nothing, and so does one dated tomorrow.
+  assert.equal(B.lineFrom(note("2026-12-24"), day), null);
+  assert.equal(B.lineFrom(note("2026-12-26"), day), null);
+
+  // No note.
+  assert.equal(B.lineFrom(null, day), null);
+  assert.equal(B.lineFrom("", day), null);
+
+  // A broken one: no front matter, no date, a date that isn't one, no line, or not text at all.
+  for (const broken of [
+    "Dentist at 10.\n",
+    `date: ${day}\nDentist at 10.\n`,
+    "---\ntitle: Today\n---\nDentist at 10.\n",
+    "---\ndate: 2026-13-45\n---\nDentist at 10.\n",
+    "---\ndate: 25 December\n---\nDentist at 10.\n",
+    `---\ndate: ${day}\n---\n`,
+    `---\ndate: ${day}\n---\n# Today\n\n`,
+    `---\ndate: ${day}\nDentist at 10.\n`,
+    42,
+    { date: day },
+  ]) {
+    assert.equal(B.lineFrom(broken, day), null, JSON.stringify(broken));
+  }
+  // Nor is a line shown for a day that isn't one.
+  assert.equal(B.lineFrom(note("nonsense"), "nonsense"), null);
+});
+
 test("the location note: read leniently, numbers checked, written keeping the rest", () => {
   const note = '---\ntitle: "Location"\nname: "Manchester"\nlatitude: 53.48\nlongitude: -2.24\nmine: yes\n---\n# Location\n\nMy words.\n';
   assert.deepEqual(B.locationFrom(note), { name: "Manchester", latitude: 53.48, longitude: -2.24 });

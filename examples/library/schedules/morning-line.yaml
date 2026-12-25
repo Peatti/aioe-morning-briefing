@@ -1,0 +1,5 @@
+name: Morning line
+persona: personas/morning.md
+prompt: Write today's morning line for the briefing.
+cron: "0 6 * * *"
+on: true

@@ -1,10 +1,10 @@
 # The morning briefing's data
 
-The morning briefing keeps its settings in one brain branch, `briefing`, and reads the habit tracker's notes in `habits`, which it never writes. Today's events come from the `calendar` connector and the weather from Open-Meteo; neither is kept anywhere.
+The morning briefing keeps its settings, and the morning line it shows at the top, in one brain branch, `briefing`, and reads the habit tracker's notes in `habits`, which it never writes. Today's events come from the `calendar` connector and the weather from Open-Meteo; neither is kept anywhere.
 
 ## `briefing`
 
-Two notes, both optional. The briefing makes each the first time you change the setting in it, and when there is none it uses its defaults.
+Three notes, all optional. The briefing makes each settings note the first time you change the setting in it, and when there is none it uses its defaults. The morning line is written by a scheduled task, never by the briefing.
 
 ### `briefing/location`
 
@@ -51,6 +51,26 @@ The calendars the morning briefing shows today's events from.
 | The `## Show` section | One list item per calendar, `- <id> <name>`: the calendar's id as the `calendar` connector's `list_calendars` gives it (no spaces), then, optionally, its name, for a person reading the note. The section runs to the next `# ` or `## ` heading, or the end of the note. An id listed twice counts once. | Yes: picking or hiding a calendar rewrites the list where it was, in the order picked. |
 | No `## Show` section, or no items in it | Show the calendar connector's own default calendar (for Google Calendar, your main one). | When you hide the last calendar picked, the list is left empty. |
 | Anything else | Not the briefing's: other sections, text in `## Show` that isn't a list item, and front-matter fields. | Never changed. |
+
+### `briefing/today`
+
+The morning line: one line about the day, which the briefing shows at the top, under the date. A scheduled task writes it early each morning ([`examples/library/`](examples/library/) holds one, the **Morning** persona and its task, for you to add to your library). The briefing only reads it.
+
+```markdown
+---
+title: "Today"
+date: 2026-12-25
+---
+Dentist at 10, then a free afternoon: a good day for the long walk.
+```
+
+| Part | Meaning |
+|------|---------|
+| `date` in the front matter | The day the line is for, `YYYY-MM-DD`, in the user's own time zone (plain or quoted). The briefing shows the line only on that day. |
+| The line | The body's first line that isn't empty and isn't a `#` heading: one line, of under 20 words, in plain words (it is shown as text, not Markdown). |
+| Anything else | Ignored: other front-matter fields, headings, and lines after the first. |
+
+No note, a note dated another day, or one it can't read (no front matter, no `date`, a `date` that isn't a real day, or no line) shows nothing: no line and no error.
 
 ## `habits` (read only)
 
