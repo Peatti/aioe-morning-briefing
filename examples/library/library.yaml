@@ -1,0 +1,2 @@
+# Only so this folder checks as an AIOE library. Your library has its own: copy personas/ and schedules/, not this.
+spec: library/0.1

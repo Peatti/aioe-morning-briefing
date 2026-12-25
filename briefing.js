@@ -1,6 +1,6 @@
-// The morning briefing's reading and writing, as DATA.md lays it out: its own notes in `briefing` (the location and the
-// calendars to show), the habit tracker's notes in `habits` (read only), today's events from the calendar connector
-// and the weather from Open-Meteo. Every reader is lenient: it never throws, and what it can't read has a default.
+// The morning briefing's reading and writing, as DATA.md lays it out: its own notes in `briefing` (the location, the
+// calendars to show and the morning line), the habit tracker's notes in `habits` (read only), today's events from the
+// calendar connector and the weather from Open-Meteo. Every reader is lenient: it never throws, and what it can't read has a default.
 // No host protocol and no screen here, so Node can test it (test/briefing.test.js). A classic script, not a module:
 // the app's frame has an origin of its own, and module scripts would need CORS from the host.
 
@@ -13,6 +13,7 @@
 
   const LOCATION_PATH = "briefing/location";
   const CALENDARS_PATH = "briefing/calendars";
+  const LINE_PATH = "briefing/today";
   const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 
   // ---- Notes in general.
@@ -180,6 +181,24 @@
       body = lines.join(eol);
     }
     return note.hasFront ? `${text.slice(0, text.length - note.body.length)}${body}` : body;
+  }
+
+  // ---- `briefing/today`, the morning line a scheduled task writes.
+
+  /**
+   * The morning line a `briefing/today` note gives for `day` (YYYY-MM-DD): the first line of its body that isn't empty
+   * or a heading, its spaces tidied. Null when the note isn't dated `day` in its front matter, has no line, or can't be
+   * read: an old line, or a broken note, shows nothing.
+   */
+  function lineFrom(content, day) {
+    if (typeof content !== "string" || !isDate(day)) return null;
+    const { fields, body, hasFront } = parseNote(content);
+    if (!hasFront || fields.date !== day) return null;
+    for (const raw of body.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (line && !line.startsWith("#")) return line.replace(/\s+/g, " ");
+    }
+    return null;
   }
 
   // ---- `habits`, as the habit tracker's DATA.md lays them out.
@@ -416,6 +435,7 @@
   const exported = {
     LOCATION_PATH,
     CALENDARS_PATH,
+    LINE_PATH,
     WEATHER_URL,
     parseNote,
     withFields,
@@ -426,6 +446,7 @@
     withLocation,
     calendarsFrom,
     withCalendars,
+    lineFrom,
     habitFrom,
     habitsToDo,
     resultJson,

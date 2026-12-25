@@ -1,6 +1,7 @@
 // The morning briefing: today's events from the calendar connector, the weather now and for the day from Open-Meteo,
-// and the habits from the habit tracker's notes not yet ticked today. Its settings (the location and the calendars to
-// show) are notes in the `briefing` branch; DATA.md says how. It speaks the host protocol of the apps spec 0.2:
+// and the habits from the habit tracker's notes not yet ticked today, under the morning line a scheduled task writes
+// in `briefing/today`, when it is today's. Its settings (the location and the calendars to show) are notes in the
+// `briefing` branch; DATA.md says how. It speaks the host protocol of the apps spec 0.2:
 // ui/initialize first, ui/notifications/initialized once answered, then aioe/brain.* and aioe/connectors.call, and
 // fetch to the one domain app.yaml declares, which the host sends through the engine. Each part copes on its own with
 // failing: the rest still shows.
@@ -11,12 +12,14 @@ const HABITS_BRANCH = "habits";
 const {
   LOCATION_PATH,
   CALENDARS_PATH,
+  LINE_PATH,
   today,
   coordinatesProblem,
   locationFrom,
   withLocation,
   calendarsFrom,
   withCalendars,
+  lineFrom,
   habitFrom,
   habitsToDo,
   resultText,
@@ -86,6 +89,8 @@ const state = {
   /** The calendars note's content and the calendars it lists. */
   calendarsNote: null,
   chosen: [],
+  /** Today's morning line, from `briefing/today`, or null: none, an old one or one that can't be read shows nothing. */
+  line: null,
   /** Why the settings couldn't be read, if they couldn't. */
   settingsProblem: null,
   /** Each card: `{ loading, problem?, detail?, ... }`. */
@@ -172,6 +177,7 @@ function render() {
   state.shownToday = state.shownToday ?? today(state.context.timeZone);
   $("headline").textContent = `${greeting()}.`;
   $("date").textContent = format({ weekday: "long", day: "numeric", month: "long" }, new Date());
+  $("line").textContent = state.line ?? "";
   renderEvents();
   renderWeather();
   renderHabits();
@@ -383,6 +389,18 @@ function fillLocationFields() {
   $("longitude").value = state.location ? String(state.location.longitude) : "";
 }
 
+/** Today's morning line. Never a problem to show: whatever goes wrong, there is simply no line. */
+async function loadLine() {
+  state.line = null;
+  if (!state.allowed.branches.includes(SETTINGS_BRANCH)) return;
+  const day = state.shownToday;
+  try {
+    state.line = lineFrom(await readNote(LINE_PATH), day);
+  } catch {
+    // Unreadable: no line.
+  }
+}
+
 async function callCalendar(tool, args) {
   return (await request("aioe/connectors.call", { connector: "calendar", tool, arguments: args }))?.result;
 }
@@ -526,6 +544,7 @@ function loadAll() {
     await loadSettings();
     render();
     await Promise.all([
+      drawn(loadLine),
       drawn(loadHabits),
       drawn(async () => {
         await loadCalendarList();
