@@ -1,6 +1,6 @@
 # Morning briefing
 
-An app for the [AIOE](https://github.com/Peatti/aioe): your day at a glance. Today's events from your calendar, the weather now and for the day, and the habits from the [habit tracker](https://github.com/Peatti/aioe-habit-tracker) you haven't ticked off yet. A plain view: no model runs in it, nothing is kept but two small settings notes. At the top it shows the morning line, one line about your day, when a scheduled task has written today's (see [Your morning line](#your-morning-line)).
+An app for the [AIOE](https://github.com/Peatti/aioe): your day at a glance. Today's events from your calendar, the weather now and for the day, and the habits from the [habit tracker](https://github.com/Peatti/aioe-habit-tracker) you haven't ticked off yet. A plain view: no model runs in it, and it keeps nothing but two small settings notes. At the top it shows the morning line, one line about your day, when a scheduled task has written today's (see [Your morning line](#your-morning-line)).
 
 It follows the AIOE's apps spec 0.2. [`DATA.md`](DATA.md) says what it keeps and what it reads.
 

@@ -1,7 +1,7 @@
 // The morning briefing: today's events from the calendar connector, the weather now and for the day from Open-Meteo,
 // and the habits from the habit tracker's notes not yet ticked today, under the morning line a scheduled task writes
-// in `briefing/today`, when it is today's. Its settings (the location and the calendars to
-// show) are notes in the `briefing` branch; DATA.md says how. It speaks the host protocol of the apps spec 0.2:
+// in `briefing/today`, when it is today's. Its settings (the location and the calendars to show) are notes in the
+// `briefing` branch; DATA.md says how. It speaks the host protocol of the apps spec 0.2:
 // ui/initialize first, ui/notifications/initialized once answered, then aioe/brain.* and aioe/connectors.call, and
 // fetch to the one domain app.yaml declares, which the host sends through the engine. Each part copes on its own with
 // failing: the rest still shows.
@@ -397,7 +397,7 @@ async function loadLine() {
   try {
     state.line = lineFrom(await readNote(LINE_PATH), day);
   } catch {
-    state.line = null;
+    // Unreadable: no line.
   }
 }
 
