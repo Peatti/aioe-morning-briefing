@@ -27,7 +27,7 @@ The AIOE can write a line about your day each morning, for the briefing to show 
 - `personas/morning.md`, the **Morning** persona: Sonnet; only the calendar's `list_events` and `list_calendars`; reads `briefing` and `habits` in your brain and writes only `briefing`; no other tools; tool approval `harness`.
 - `schedules/morning-line.yaml`, its scheduled task: every day at 6:00, writing `briefing/today` ([`DATA.md`](DATA.md) says what it holds).
 
-Copy both into the same folders of your library (`~/aioe/library/`), then confirm the task on the Schedule page: a task the AIOE didn't write itself never runs until you do. Without them, the briefing simply shows no line.
+Copy both into the same folders of your library (`~/aioe/library/`), then confirm the task on the Schedule page: a task the AIOE didn't write itself never runs until you do. Set the briefing's location or calendars first, if you haven't: a run can't start until your brain holds the `briefing` branch, which the first settings note makes. Without them, the briefing simply shows no line.
 
 ## What's here
 
