@@ -55,7 +55,10 @@ test("reads its day through its grants: today's events and the calendars, the ha
 
     // Today's events and the calendars, through the gateway.
     await poll(() => frame.locator("#events .what b").allInnerTexts(), { timeout: 10_000 }).toEqual(FAKE_EVENTS.map((event) => event.title));
-    await poll(() => frame.locator("#calendars").innerText(), { timeout: 10_000 }).toContain(FAKE_CALENDARS[1].title);
+    // Every calendar, in order, as its code reads list_calendars' answer (calendarListFrom).
+    await poll(() => frame.locator("#calendars li span").allInnerTexts(), { timeout: 10_000 }).toEqual(
+      FAKE_CALENDARS.map((calendar) => `${calendar.title}${calendar.primary ? " (main)" : ""}`),
+    );
     const tools = () => host.gatewayCalls().filter((entry) => entry.tool === "call").map((entry) => entry.arguments.tool);
     expect([...new Set(tools())].sort()).toEqual(["list_calendars", "list_events"]);
     const asked = host.gatewayCalls().find((entry) => entry.tool === "call" && entry.arguments.tool === "list_events");
@@ -83,7 +86,8 @@ test("reads its day through its grants: today's events and the calendars, the ha
     expect(host.record.dropped).toEqual([]);
     expect(host.record.uncaught).toEqual([]);
   } finally {
-    await host.teardown();
+    const teardown = await host.teardown();
+    if (!teardown.answered) throw new Error("it didn't answer ui/resource-teardown");
   }
 });
 
@@ -97,13 +101,14 @@ test("a calendar that needs signing in is said so, the rest of the day still sho
   });
   try {
     const frame = host.frame;
-    const said = B.connectorProblem({ code: "needs_sign_in" }, "today's events").problem;
-    await poll(() => frame.locator("#events-note").innerText(), { timeout: 10_000 }).toContain(said);
+    const signInProblem = B.connectorProblem({ code: "needs_sign_in" }, "today's events").problem;
+    await poll(() => frame.locator("#events-note").innerText(), { timeout: 10_000 }).toContain(signInProblem);
     expect(await frame.locator("#events li").count()).toBe(0);
     await poll(() => frame.locator("#habits li").allInnerTexts(), { timeout: 10_000 }).toEqual(["Read 20 pages"]);
     expect(host.record.uncaught).toEqual([]);
   } finally {
-    await host.teardown();
+    const teardown = await host.teardown();
+    if (!teardown.answered) throw new Error("it didn't answer ui/resource-teardown");
   }
 });
 
