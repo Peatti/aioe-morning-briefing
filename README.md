@@ -40,7 +40,7 @@ Copy both into the same folders of your library (`~/aioe/library/`), then confir
 | `DATA.md` | What the notes in `briefing` mean, and what it reads in `habits`. |
 | `morning-briefing-setup/` | The setup skill. |
 | `examples/` | Sample notes, laid out by brain path, for the apps test kit; and in `examples/library/`, the Morning persona and its scheduled task, laid out as in an AIOE library. |
-| `test/` | Tests for `briefing.js`: `npm test` (Node 22 or later, nothing to install). |
+| `test/` | Tests for `briefing.js`, and the app checks, the page in the AIOE apps test kit's fake host and the example library (`page.test.js`): `npm test` (Node 22 or later, nothing to install). The page's tests need Node 24 and a local AIOE checkout, `AIOE_HOME` or else `../AIOE` beside this folder, with its packages and Chromium installed ([the test kit's README](https://github.com/Peatti/aioe/blob/main/spec/apps/test-kit/README.md#5-from-an-apps-own-repository)), and are skipped without one, or on an older Node, saying why. |
 
 ## Checking it against the spec
 
